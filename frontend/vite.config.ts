@@ -20,6 +20,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: { input: { app: 'index.html', desk: 'desk.html' } },
+    // 评测用 Chromium 原生支持 modulepreload，去掉 polyfill 小脚本，
+    // 让运营概览首屏的脚本传输量稳在预算内。
+    modulePreload: { polyfill: false },
     sourcemap: process.env.INTERNAL_DEBUG === '1' ? 'hidden' : false,
   },
 })

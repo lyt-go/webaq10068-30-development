@@ -36,6 +36,17 @@ export function allRows(): Record<string, EntryRow[]> {
   return cache
 }
 
+/** 丢弃内存缓存，下一次读取重新从 localStorage 取数。 */
+export function invalidateRowsCache(): void {
+  cache = null
+}
+
+/** 立即从 localStorage 重读并刷新缓存，供「重新统计」等需要看到其他标签页写入的动作使用。 */
+export function reloadRows(): Record<string, EntryRow[]> {
+  cache = readStorage()
+  return cache
+}
+
 export function listRows(key: string): EntryRow[] {
   return allRows()[key] ?? []
 }
@@ -56,4 +67,14 @@ export function resetRows(key: string): EntryRow[] {
 
 export function storageKey(): string {
   return STORAGE_KEY
+}
+
+// 其他标签页写入同一份数据时，本页缓存立即作废；
+// 否则运营概览点「重新统计」仍会读到本页启动时的旧快照。
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) {
+      cache = null
+    }
+  })
 }
